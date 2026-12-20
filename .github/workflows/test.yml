@@ -173,11 +173,10 @@ jobs:
       - name: Download Recent Visual Studio and Windows SDK
         uses: compnerd/gha-setup-vsdevenv@main
         with:
+          # MSVC 14.52 requires Clang 22 or newer, incompatible with Swift 6.3.
+          toolset_version: "14.44"
+          # Older SDK versions caused build failures; see swiftlang/swift#88237.
           winsdk: "10.0.26100.0"
-          # Note: The GitHub windows-2025 runner has only a very old version of the Windows SDK available by default.
-          #       Swift is said to require version 10.0.22621.0: https://forums.swift.org/t/swiftpm-plugin-doesnt-work-with-the-latest-visual-studio-version/78183/14
-          #       That no longer works, so we had to upgrade to 10.0.26100.0.
-          #       See also: https://github.com/swiftlang/swift/issues/88237
 
       - name: SPM Cache Setup
         uses: actions/cache@v4.2.4
@@ -252,12 +251,10 @@ jobs:
       - name: Download Recent Visual Studio and Windows SDK
         uses: compnerd/gha-setup-vsdevenv@main
         with:
+          # MSVC 14.52 requires Clang 22 or newer, incompatible with Swift 6.3.
+          toolset_version: "14.44"
+          # Older SDK versions caused build failures; see swiftlang/swift#88237.
           winsdk: "10.0.26100.0"
-          # Note: The GitHub windows-2025 runner has only a very old version of the Windows SDK available by default.
-          #       Swift is said to require version 10.0.22621.0: https://forums.swift.org/t/swiftpm-plugin-doesnt-work-with-the-latest-visual-studio-version/78183/14
-          #       That no longer works, so we had to upgrade to 10.0.26100.0.
-          #       See also: https://github.com/swiftlang/swift/issues/88237
-
       - name: Configure (CMake)
         # We explicitly point to swiftc in the PATH because otherwise CMake picks up the one in XCode.
         shell: bash
