@@ -91,4 +91,35 @@ final class ModuleTests: XCTestCase {
     m.runDefaultModulePasses()
   }
 
+  func testTargetAndDataLayout() throws {
+    let m = try Module("foo", targetMachine: .host())
+    let s = m.llCode()
+    XCTAssert(s.contains("target triple = \"\(m.targetMachine.triple)\""), s)
+    XCTAssert(s.contains("target datalayout = "), s)
+  }
+
+  /// Passes must compute offsets using the data layout of the target rather than LLVM's default,
+  /// in which pointers are 64-bit wide.
+  func testModulePassesUseDataLayoutOfTarget() throws {
+    #if !SWIFTY_LLVM_CROSS_COMPILATION_ENABLED
+      throw XCTSkip()
+    #else
+      let t = try TargetSpecification(target: .init("armv7-unknown-linux-gnueabihf"))
+      var m = Module("foo", targetMachine: .init(target: t))
+      let pair = m.structType([m.ptr.t, m.ptr.t])
+
+      // Returns the address of the second pointer in a pair.
+      let f = m.declareFunction("second", m.functionType(from: [m.ptr.t], to: m.ptr.t))
+      let b = m.appendBlock(to: f)
+      let p = m.insertGetStructElementPointer(
+        of: f.unsafe[].parameters[0], typed: pair, index: 1, at: m.endOf(b))
+      m.insertReturn(p, at: m.endOf(b))
+
+      m.runDefaultModulePasses(optimization: .default)
+
+      let s = m.llCode()
+      XCTAssert(s.contains("getelementptr inbounds nuw i8, ptr %0, i32 4"), s)
+    #endif
+  }
+
 }

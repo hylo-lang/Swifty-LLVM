@@ -7,7 +7,7 @@ internal import llvmshims
 public struct DataLayout: ~Copyable {
 
   /// A handle to the LLVM object wrapped by this instance.
-  private let llvm: LLVMTargetDataRef
+  internal let llvm: LLVMTargetDataRef
 
   /// Creates an instance wrapping `llvm`.
   internal init(_ llvm: LLVMTargetDataRef) {

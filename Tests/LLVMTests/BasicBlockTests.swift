@@ -30,7 +30,7 @@ final class BasicBlockTests: XCTestCase {
       f.unsafe[].parameters[0], f.unsafe[].parameters[0], at: m.endOf(b))
     m.insertReturn(double, at: m.endOf(b))
     XCTAssertEqual(
-      m.llCode(),
+      m.llCodeSansTarget(),
       """
       ; ModuleID = 'foo'
       source_filename = "foo"
@@ -53,7 +53,7 @@ final class BasicBlockTests: XCTestCase {
       f.unsafe[].parameters[0], f.unsafe[].parameters[0], at: m.endOf(b))
     m.insertReturn(double, at: m.endOf(b))
     XCTAssertEqual(
-      m.llCode(),
+      m.llCodeSansTarget(),
       """
       ; ModuleID = 'foo'
       source_filename = "foo"
@@ -80,7 +80,7 @@ final class BasicBlockTests: XCTestCase {
     XCTAssertNil(entry.unsafe[].name)
     XCTAssertNil(body.unsafe[].name)
 
-    let ir = m.llCode()
+    let ir = m.llCodeSansTarget()
     XCTAssertEqual(
       ir,
       """

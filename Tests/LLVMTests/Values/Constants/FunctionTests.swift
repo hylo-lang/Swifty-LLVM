@@ -202,7 +202,7 @@ final class FunctionTests: XCTestCase {
     XCTAssertNoThrow(try m.verify())
 
     XCTAssertEqual(
-      m.llCode(),
+      m.llCodeSansTarget(),
       """
       ; ModuleID = 'foo'
       source_filename = "foo"

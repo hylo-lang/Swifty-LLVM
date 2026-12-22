@@ -124,6 +124,11 @@ public struct Module: ~Copyable {
   public init(_ name: String, targetMachine: consuming TargetMachine) {
     let c = LLVMContextCreate()!
     let m = LLVMModuleCreateWithNameInContext(name, c)!
+
+    // Passes operating on the module read its target and data layout, not those of the machine.
+    LLVMSetTarget(m, targetMachine.triple)
+    LLVMSetModuleDataLayout(m, targetMachine.layout.llvm)
+
     self.init(targetMachine: targetMachine, context: c, module: m)
   }
 
