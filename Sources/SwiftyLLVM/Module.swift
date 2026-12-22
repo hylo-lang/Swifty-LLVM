@@ -90,6 +90,10 @@ public struct Module: ~Copyable {
   ) {
     let contextRef = ContextRef(context)
 
+    // Configure the module's target and data layout.
+    LLVMSetTarget(module, targetMachine.triple)
+    LLVMSetModuleDataLayout(module, targetMachine.layout.llvm)
+
     self.context = context
     self.module = module
     self.targetMachine = targetMachine
@@ -124,11 +128,6 @@ public struct Module: ~Copyable {
   public init(_ name: String, targetMachine: consuming TargetMachine) {
     let c = LLVMContextCreate()!
     let m = LLVMModuleCreateWithNameInContext(name, c)!
-
-    // Passes operating on the module read its target and data layout, not those of the machine.
-    LLVMSetTarget(m, targetMachine.triple)
-    LLVMSetModuleDataLayout(m, targetMachine.layout.llvm)
-
     self.init(targetMachine: targetMachine, context: c, module: m)
   }
 
