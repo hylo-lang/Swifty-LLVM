@@ -22,14 +22,19 @@
 #include "shim.h"
 #include "llvm-c/Core.h"
 #include "llvm-c/TargetMachine.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/DataLayout.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/GlobalValue.h"
 #include "llvm/MC/MCSubtargetInfo.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Passes/PassBuilder.h"
+#include "llvm/Support/Allocator.h"
+#include "llvm/Support/CommandLine.h"
+#include "llvm/Support/Error.h"
 #include "llvm/TargetParser/SubtargetFeature.h"
 #include "llvm/TargetParser/Triple.h"
+#include <utility>
 
 #ifdef _MSC_VER
 #pragma warning(pop)
@@ -170,6 +175,26 @@ long SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout) {
     return n.value().value();
   } else {
     return -1;
+  }
+}
+
+auto SwiftyLLVMExpandResponseFile(
+  const char *command_line_argument, void *context,
+  void (*receive_expansions)(void *context, const char *const *expanded_arguments, size_t count)
+) -> char * {
+#ifdef _WIN32
+  auto tokenize = cl::TokenizeWindowsCommandLine;
+#else
+  auto tokenize = cl::TokenizeGNUCommandLine;
+#endif
+  BumpPtrAllocator storage;
+  cl::ExpansionContext expansion(storage, tokenize);
+  SmallVector<const char *, 16> arguments{command_line_argument};
+  if (auto error = expansion.expandResponseFiles(arguments); !error) {
+    receive_expansions(context, arguments.data(), arguments.size());
+    return nullptr;
+  } else {
+    return LLVMCreateMessage(toString(std::move(error)).c_str());
   }
 }
 
