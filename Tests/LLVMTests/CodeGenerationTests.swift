@@ -38,8 +38,8 @@ extension Module {
 
   /// Emits contents in `self` to prepare the tests in `CodeGenerationTests`.
   ///
-  /// Two functions are emitted, implementing a program equivalent to the one below, which is
-  /// written in Hylo:
+  /// Three functions are added to `self`, two of which have semantics equivalent the following
+  /// Hylo deinitions:
   ///
   ///     subscript degrees(_ radians: inout Float64): Float64 {
   ///       inout {
@@ -55,9 +55,9 @@ extension Module {
   ///       return if r == 0 { 0 } else { 1 }
   ///     }
   ///
-  /// `self` is expected to be empty.
+  /// The third function is filled with all supported atomic operations.
   ///
-  /// In addition to these functions, we also emit a function that test atomics operations.
+  /// - Requires: `self` is empty.
   fileprivate mutating func emitTest() throws {
     let r2d = try emitProjectDegrees()
     _ = try emitMain(projectingDegreesWith: r2d)
@@ -225,435 +225,67 @@ extension Module {
 
     // %0 = alloca i64, align 8
     // %1 = alloca double, align 8
-    let x0: Alloca.UnsafeReference = insertAlloca(i64, at: end)
+    let x0 = insertAlloca(i64, at: end)
     let x1 = insertAlloca(double, at: end)
     let pi = double.unsafe[].constant(.pi)
     let i64_11 = i64.unsafe[].constant(11)
-    let i64_13 = i64.unsafe[].constant(13)
-    let i64_17 = i64.unsafe[].constant(17)
-    let i64_19 = i64.unsafe[].constant(19)
-    let i64_23 = i64.unsafe[].constant(23)
-    let i64_29 = i64.unsafe[].constant(29)
-    let i64_31 = i64.unsafe[].constant(31)
-    let i64_37 = i64.unsafe[].constant(37)
     let i64_41 = i64.unsafe[].constant(41)
     let i64_43 = i64.unsafe[].constant(43)
 
-    // store atomic double 0x400921FB54442D18, ptr %1 monotonic, align 8
-    // store atomic double 0x400921FB54442D18, ptr %1 release, align 8
-    // store atomic double 0x400921FB54442D18, ptr %1 seq_cst, align 8
-    let s1 = insertStore(pi, to: x1, at: end)
-    setOrdering(.monotonic, for: s1)
-    let s2 = insertStore(pi, to: x1, at: end)
-    setOrdering(.release, for: s2)
-    let s3 = insertStore(pi, to: x1, at: end)
-    setOrdering(.sequentiallyConsistent, for: s3)
+    let storeOrderings: [AtomicOrdering] = [
+      .monotonic, .release, .sequentiallyConsistent
+    ]
+    let loadOrderings: [AtomicOrdering] = [
+      .monotonic, .acquire, .sequentiallyConsistent
+    ]
+    let updateOrderings: [AtomicOrdering] = [
+      .monotonic, .acquire, .release, .acquireRelease, .sequentiallyConsistent
+    ]
 
-    // _ = load atomic double, ptr %1 monotonic, align 8
-    // _ = load atomic double, ptr %1 acquire, align 8
-    // _ = load atomic double, ptr %1 seq_cst, align 8
-    let x2 = insertLoad(double, from: x1, at: end)
-    setOrdering(.monotonic, for: x2)
-    let x3 = insertLoad(double, from: x1, at: end)
-    setOrdering(.acquire, for: x3)
-    let x4 = insertLoad(double, from: x1, at: end)
-    setOrdering(.sequentiallyConsistent, for: x4)
+    // Atomic stores.
+    for o in storeOrderings {
+      // store atomic double 0x400921FB54442D18, ptr %1 <ordering>, align 8
+      let xx = insertStore(pi, to: x1, at: end)
+      setOrdering(o, for: xx)
+    }
 
-    // _ = atomicrmw xchg ptr %1, double 0x400921FB54442D18 monotonic, align 8
-    // _ = atomicrmw xchg ptr %1, double 0x400921FB54442D18 acquire, align 8
-    // _ = atomicrmw xchg ptr %1, double 0x400921FB54442D18 release, align 8
-    // _ = atomicrmw xchg ptr %1, double 0x400921FB54442D18 acq_rel, align 8
-    // _ = atomicrmw xchg ptr %1, double 0x400921FB54442D18 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x1, operation: .xchg, value: pi, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .xchg, value: pi, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .xchg, value: pi, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .xchg, value: pi, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .xchg, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
+    // Atomic loads.
+    for o in loadOrderings {
+      // _ = load atomic double, ptr %1 <ordering>, align 8
+      let xx = insertLoad(double, from: x1, at: end)
+      setOrdering(o, for: xx)
+    }
 
-    // _ = atomicrmw add ptr %0, i64 11 monotonic, align 8
-    // _ = atomicrmw add ptr %0, i64 11 acquire, align 8
-    // _ = atomicrmw add ptr %0, i64 11 release, align 8
-    // _ = atomicrmw add ptr %0, i64 11 acq_rel, align 8
-    // _ = atomicrmw add ptr %0, i64 11 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .add, value: i64_11, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .add, value: i64_11, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .add, value: i64_11, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .add, value: i64_11, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .add, value: i64_11, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
+    // Atomic RMW.
+    for o in updateOrderings {
+      for f in AtomicRMWBinOp.integerOperations {
+        _ = insertAtomicRMW(
+          x0, operation: f, value: i64_11, ordering: o, singleThread: false, at: end)
+      }
+      for f in AtomicRMWBinOp.floatingPointOperations {
+        _ = insertAtomicRMW(
+          x1, operation: f, value: pi, ordering: o, singleThread: false, at: end)
+      }
+    }
 
-    // _ = atomicrmw fadd ptr %1, double 0x400921FB54442D18 monotonic, align 8
-    // _ = atomicrmw fadd ptr %1, double 0x400921FB54442D18 acquire, align 8
-    // _ = atomicrmw fadd ptr %1, double 0x400921FB54442D18 release, align 8
-    // _ = atomicrmw fadd ptr %1, double 0x400921FB54442D18 acq_rel, align 8
-    // _ = atomicrmw fadd ptr %1, double 0x400921FB54442D18 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x1, operation: .fadd, value: pi, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fadd, value: pi, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fadd, value: pi, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fadd, value: pi, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fadd, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
+    // Compare and exchange.
+    for success in updateOrderings {
+      for failure in loadOrderings {
+        for w in [false, true] {
+          _ = insertAtomicCmpXchg(
+            x0, old: i64_41, new: i64_43,
+            successOrdering: success, failureOrdering: failure,
+            weak: w, singleThread: false, at: end)
+        }
+      }
+    }
 
-    // _ = atomicrmw sub ptr %0, i64 13 monotonic, align 8
-    // _ = atomicrmw sub ptr %0, i64 13 acquire, align 8
-    // _ = atomicrmw sub ptr %0, i64 13 release, align 8
-    // _ = atomicrmw sub ptr %0, i64 13 acq_rel, align 8
-    // _ = atomicrmw sub ptr %0, i64 13 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .sub, value: i64_13, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .sub, value: i64_13, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .sub, value: i64_13, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .sub, value: i64_13, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .sub, value: i64_13, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw fsub ptr %1, double 0x400921FB54442D18 monotonic, align 8
-    // _ = atomicrmw fsub ptr %1, double 0x400921FB54442D18 acquire, align 8
-    // _ = atomicrmw fsub ptr %1, double 0x400921FB54442D18 release, align 8
-    // _ = atomicrmw fsub ptr %1, double 0x400921FB54442D18 acq_rel, align 8
-    // _ = atomicrmw fsub ptr %1, double 0x400921FB54442D18 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x1, operation: .fsub, value: pi, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fsub, value: pi, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fsub, value: pi, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fsub, value: pi, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fsub, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw max ptr %0, i64 17 monotonic, align 8
-    // _ = atomicrmw max ptr %0, i64 17 acquire, align 8
-    // _ = atomicrmw max ptr %0, i64 17 release, align 8
-    // _ = atomicrmw max ptr %0, i64 17 acq_rel, align 8
-    // _ = atomicrmw max ptr %0, i64 17 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .max, value: i64_17, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .max, value: i64_17, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .max, value: i64_17, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .max, value: i64_17, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .max, value: i64_17, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw umax ptr %0, i64 19 monotonic, align 8
-    // _ = atomicrmw umax ptr %0, i64 19 acquire, align 8
-    // _ = atomicrmw umax ptr %0, i64 19 release, align 8
-    // _ = atomicrmw umax ptr %0, i64 19 acq_rel, align 8
-    // _ = atomicrmw umax ptr %0, i64 19 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .umax, value: i64_19, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umax, value: i64_19, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umax, value: i64_19, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umax, value: i64_19, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umax, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw fmax ptr %1, double 0x400921FB54442D18 monotonic, align 8
-    // _ = atomicrmw fmax ptr %1, double 0x400921FB54442D18 acquire, align 8
-    // _ = atomicrmw fmax ptr %1, double 0x400921FB54442D18 release, align 8
-    // _ = atomicrmw fmax ptr %1, double 0x400921FB54442D18 acq_rel, align 8
-    // _ = atomicrmw fmax ptr %1, double 0x400921FB54442D18 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x1, operation: .fmax, value: pi, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmax, value: pi, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmax, value: pi, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmax, value: pi, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmax, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw min ptr %0, i64 17 monotonic, align 8
-    // _ = atomicrmw min ptr %0, i64 17 acquire, align 8
-    // _ = atomicrmw min ptr %0, i64 17 release, align 8
-    // _ = atomicrmw min ptr %0, i64 17 acq_rel, align 8
-    // _ = atomicrmw min ptr %0, i64 17 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .min, value: i64_17, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .min, value: i64_17, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .min, value: i64_17, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .min, value: i64_17, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .min, value: i64_17, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw umin ptr %0, i64 19 monotonic, align 8
-    // _ = atomicrmw umin ptr %0, i64 19 acquire, align 8
-    // _ = atomicrmw umin ptr %0, i64 19 release, align 8
-    // _ = atomicrmw umin ptr %0, i64 19 acq_rel, align 8
-    // _ = atomicrmw umin ptr %0, i64 19 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .umin, value: i64_19, ordering: .monotonic, singleThread: false,
-      at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umin, value: i64_19, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umin, value: i64_19, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umin, value: i64_19, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .umin, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw fmin ptr %1, double 0x400921FB54442D18 monotonic, align 8
-    // _ = atomicrmw fmin ptr %1, double 0x400921FB54442D18 acquire, align 8
-    // _ = atomicrmw fmin ptr %1, double 0x400921FB54442D18 release, align 8
-    // _ = atomicrmw fmin ptr %1, double 0x400921FB54442D18 acq_rel, align 8
-    // _ = atomicrmw fmin ptr %1, double 0x400921FB54442D18 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x1, operation: .fmin, value: pi, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmin, value: pi, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmin, value: pi, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmin, value: pi, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x1, operation: .fmin, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw and ptr %0, i64 23 monotonic, align 8
-    // _ = atomicrmw and ptr %0, i64 23 acquire, align 8
-    // _ = atomicrmw and ptr %0, i64 23 release, align 8
-    // _ = atomicrmw and ptr %0, i64 23 acq_rel, align 8
-    // _ = atomicrmw and ptr %0, i64 23 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .and, value: i64_23, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .and, value: i64_23, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .and, value: i64_23, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .and, value: i64_23, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .and, value: i64_23, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw nand ptr %0, i64 29 monotonic, align 8
-    // _ = atomicrmw nand ptr %0, i64 29 acquire, align 8
-    // _ = atomicrmw nand ptr %0, i64 29 release, align 8
-    // _ = atomicrmw nand ptr %0, i64 29 acq_rel, align 8
-    // _ = atomicrmw nand ptr %0, i64 29 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .nand, value: i64_29, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .nand, value: i64_29, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .nand, value: i64_29, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .nand, value: i64_29, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .nand, value: i64_29, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw or ptr %0, i64 31 monotonic, align 8
-    // _ = atomicrmw or ptr %0, i64 31 acquire, align 8
-    // _ = atomicrmw or ptr %0, i64 31 release, align 8
-    // _ = atomicrmw or ptr %0, i64 31 acq_rel, align 8
-    // _ = atomicrmw or ptr %0, i64 31 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .or, value: i64_31, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .or, value: i64_31, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .or, value: i64_31, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .or, value: i64_31, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .or, value: i64_31, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = atomicrmw xor ptr %0, i64 37 monotonic, align 8
-    // _ = atomicrmw xor ptr %0, i64 37 acquire, align 8
-    // _ = atomicrmw xor ptr %0, i64 37 release, align 8
-    // _ = atomicrmw xor ptr %0, i64 37 acq_rel, align 8
-    // _ = atomicrmw xor ptr %0, i64 37 seq_cst, align 8
-    let _ = insertAtomicRMW(
-      x0, operation: .xor, value: i64_37, ordering: .monotonic, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .xor, value: i64_37, ordering: .acquire, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .xor, value: i64_37, ordering: .release, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .xor, value: i64_37, ordering: .acquireRelease, singleThread: false, at: end)
-    let _ = insertAtomicRMW(
-      x0, operation: .xor, value: i64_37, ordering: .sequentiallyConsistent, singleThread: false,
-      at: end)
-
-    // _ = cmpxchg ptr %0, i64 41, i64 43 monotonic monotonic, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 monotonic acquire, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 monotonic seq_cst, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acquire monotonic, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acquire acquire, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acquire seq_cst, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 release monotonic, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 release acquire, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 release seq_cst, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acq_rel monotonic, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acq_rel acquire, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 acq_rel seq_cst, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 seq_cst monotonic, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 seq_cst acquire, align 8
-    // _ = cmpxchg ptr %0, i64 41, i64 43 seq_cst seq_cst, align 8
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic, failureOrdering: .monotonic,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic, failureOrdering: .acquire,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic,
-      failureOrdering: .sequentiallyConsistent, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire, failureOrdering: .monotonic,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire, failureOrdering: .acquire,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire,
-      failureOrdering: .sequentiallyConsistent, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release, failureOrdering: .monotonic,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release, failureOrdering: .acquire,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release,
-      failureOrdering: .sequentiallyConsistent, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease, failureOrdering: .monotonic,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease, failureOrdering: .acquire,
-      weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease,
-      failureOrdering: .sequentiallyConsistent, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .monotonic, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .acquire, weak: false, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .sequentiallyConsistent, weak: false, singleThread: false, at: end)
-
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 monotonic monotonic, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 monotonic acquire, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 monotonic seq_cst, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acquire monotonic, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acquire acquire, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acquire seq_cst, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 release monotonic, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 release acquire, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 release seq_cst, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acq_rel monotonic, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acq_rel acquire, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 acq_rel seq_cst, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 seq_cst monotonic, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 seq_cst acquire, align 8
-    // _ = cmpxchg weak ptr %0, i64 41, i64 43 seq_cst seq_cst, align 8
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic, failureOrdering: .monotonic,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic, failureOrdering: .acquire,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .monotonic,
-      failureOrdering: .sequentiallyConsistent, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire, failureOrdering: .monotonic,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire, failureOrdering: .acquire,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquire,
-      failureOrdering: .sequentiallyConsistent, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release, failureOrdering: .monotonic,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release, failureOrdering: .acquire,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .release,
-      failureOrdering: .sequentiallyConsistent, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease, failureOrdering: .monotonic,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease, failureOrdering: .acquire,
-      weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .acquireRelease,
-      failureOrdering: .sequentiallyConsistent, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .monotonic, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .acquire, weak: true, singleThread: false, at: end)
-    let _ = insertAtomicCmpXchg(
-      x0, old: i64_41, new: i64_43, successOrdering: .sequentiallyConsistent,
-      failureOrdering: .sequentiallyConsistent, weak: true, singleThread: false, at: end)
-
-    // fence acquire
-    // fence release
-    // fence acq_rel
-    // fence seq_cst
-    let _ = insertFence(.acquire, singleThread: false, at: end)
-    let _ = insertFence(.release, singleThread: false, at: end)
-    let _ = insertFence(.acquireRelease, singleThread: false, at: end)
-    let _ = insertFence(.sequentiallyConsistent, singleThread: false, at: end)
-
-    // fence syncscope("singlethread") acquire
-    // fence syncscope("singlethread") release
-    // fence syncscope("singlethread") acq_rel
-    // fence syncscope("singlethread") seq_cst
-    let _ = insertFence(.acquire, singleThread: true, at: end)
-    let _ = insertFence(.release, singleThread: true, at: end)
-    let _ = insertFence(.acquireRelease, singleThread: true, at: end)
-    let _ = insertFence(.sequentiallyConsistent, singleThread: true, at: end)
+    // Fences.
+    for o in [.acquire, .release, .acquireRelease, .sequentiallyConsistent] as [AtomicOrdering] {
+      for s in [false, true] {
+        _ = insertFence(o, singleThread: s, at: end)
+      }
+    }
 
     // ret void
     insertReturn(at: end)
