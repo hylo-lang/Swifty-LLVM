@@ -3,7 +3,8 @@ internal import llvmc
 /// The type of an atomic read-modify-write binary operation.
 ///
 /// Each operation takes two arguments, hereafter referred to as `lhs` and `rhs`. The first refers
-/// the value being read from and written to memory. The second is an immediate operand.
+/// to the value being read from and written to memory. The second is an immediate operand. The
+/// instruction's result is the original value of `lhs`, before any update.
 ///
 /// - See https://llvm.org/docs/LangRef.html#atomicrmw-instruction.
 public enum AtomicRMWBinOp: Sendable, CaseIterable {
@@ -47,18 +48,18 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
   /// Decrements `lhs` by `rhs`, using floating-point arithmetic.
   case fsub
 
-  /// Writes to `lhs` the maximum of `lhs` and `rhs`, floating-point arithmetic.
+  /// Writes to `lhs` the maximum of `lhs` and `rhs`, using floating-point arithmetic.
   case fmax
 
-  /// Writes to `lhs` the minimum of `lhs` and `rhs`, floating-point arithmetic.
+  /// Writes to `lhs` the minimum of `lhs` and `rhs`, using floating-point arithmetic.
   case fmin
 
   /// Increments `lhs` by one if the result is not above `rhs` or writes 0 to `lhs` otherwise,
   /// using unsigned comparison.
   case uinc_wrap
 
-  /// Decrements `lhs` by one if the result is between than 0 and `rhs` (excluded) or writes `rhs`
-  /// to `lhs` otherwise, using unsigned comparison.
+  /// Decrements `lhs` by one if the result is between 0 and `rhs` (excluded) or writes `rhs` to
+  /// `lhs` otherwise, using unsigned comparison.
   case udec_wrap
 
   /// Decrements `lhs` by `rhs` iff the operation does not cause unsigned overflow.

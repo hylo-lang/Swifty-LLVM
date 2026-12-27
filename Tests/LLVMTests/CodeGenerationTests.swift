@@ -39,7 +39,7 @@ extension Module {
   /// Emits contents in `self` to prepare the tests in `CodeGenerationTests`.
   ///
   /// Three functions are added to `self`, two of which have semantics equivalent the following
-  /// Hylo deinitions:
+  /// Hylo definitions:
   ///
   ///     subscript degrees(_ radians: inout Float64): Float64 {
   ///       inout {
