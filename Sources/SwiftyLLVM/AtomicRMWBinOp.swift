@@ -23,7 +23,7 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
   /// OR a value and return the old one.
   case or
 
-  /// Xor a value and return the old one.
+  /// XOR a value and return the old one.
   case xor
 
   /// Sets the value if it's greater than the original using a signed comparison and return the old
@@ -55,6 +55,18 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
   /// Sets the value if it's smaller than the original using a floating-point comparison and return
   /// the old one.
   case fmin
+
+  /// Increments the value with wraparound to zero when the result is above the operand.
+  case uinc_wrap
+
+  /// Decements the value with wraparound to the operand when the result is below 0.
+  case udec_wrap
+
+  /// Subtracts the operand from the value iff the operation does not cause unsigned overflow.
+  case usub_cond
+
+  /// Subtracts the operand from the value with unsigned clamping to zero.
+  case usub_sat
 
   /// Creates an instance from its LLVM representation.
   internal init(llvm: LLVMAtomicRMWBinOp) {
@@ -89,6 +101,14 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
       self = .fmax
     case LLVMAtomicRMWBinOpFMin:
       self = .fmin
+    case LLVMAtomicRMWBinOpUIncWrap:
+      self = .uinc_wrap
+    case LLVMAtomicRMWBinOpUDecWrap:
+      self = .udec_wrap
+    case LLVMAtomicRMWBinOpUSubCond:
+      self = .usub_cond
+    case LLVMAtomicRMWBinOpUSubSat:
+      self = .usub_sat
     default:
       unimplemented("atomic RMW binary operation \(llvm)")
     }
@@ -127,7 +147,27 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
       return LLVMAtomicRMWBinOpFMax
     case .fmin:
       return LLVMAtomicRMWBinOpFMin
+    case .uinc_wrap:
+      return LLVMAtomicRMWBinOpUIncWrap
+    case .udec_wrap:
+      return LLVMAtomicRMWBinOpUDecWrap
+    case .usub_cond:
+      return LLVMAtomicRMWBinOpUSubCond
+    case .usub_sat:
+      return LLVMAtomicRMWBinOpUSubSat
     }
   }
+
+  /// All read-modify-write operations applying to integers.
+  public static let integerOperations: [AtomicRMWBinOp] = [
+    .xchg, .add, .sub, .and, .nand, .or, .xor, .max, .min, .umax, .umin,
+    .uinc_wrap, .udec_wrap, .usub_cond, .usub_sat,
+  ]
+
+  /// All read-modify-write operations applying to floating-point numbers.
+  public static let floatingPointOperations: [AtomicRMWBinOp] = [
+    .xchg, .fadd, .fsub, .fmax, .fmin,
+  ]
+
 
 }
