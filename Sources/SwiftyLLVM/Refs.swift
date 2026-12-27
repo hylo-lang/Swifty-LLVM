@@ -6,7 +6,7 @@ public struct TypeRef: Hashable {
   /// The underlying LLVM value.
   internal let raw: llvmc.LLVMTypeRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMTypeRef) { self.raw = raw }
 
 }
@@ -17,7 +17,7 @@ public struct ValueRef: Hashable {
   /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
   internal let raw: llvmc.LLVMValueRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMValueRef) { self.raw = raw }
 
 }
@@ -28,7 +28,7 @@ public struct BasicBlockRef: Hashable {
   /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
   internal let raw: llvmc.LLVMBasicBlockRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMBasicBlockRef) { self.raw = raw }
 
 }
@@ -39,7 +39,7 @@ public struct ModuleRef: Hashable {
   /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
   internal let raw: llvmc.LLVMModuleRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMModuleRef) { self.raw = raw }
 
 }
@@ -50,7 +50,7 @@ public struct ContextRef: Hashable {
   /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
   internal let raw: llvmc.LLVMContextRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMContextRef) { self.raw = raw }
 
 }
@@ -61,7 +61,7 @@ public struct AttributeRef: Hashable {
   /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
   internal let raw: llvmc.LLVMAttributeRef
 
-  /// An instance whose underlying value is `raw`.
+  /// Creates an instance whose underlying value is `raw`.
   internal init(_ raw: llvmc.LLVMAttributeRef) { self.raw = raw }
 
 }
