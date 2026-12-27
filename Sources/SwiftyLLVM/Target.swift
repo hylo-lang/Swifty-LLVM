@@ -4,7 +4,7 @@ internal import llvmshims
 /// A target triple string paired with its resolved LLVM backend.
 ///
 /// - Invariant: `backend` corresponds to `triple`.
-/// 
+///
 /// Instances are equal if they have the same normalized triple string.
 public struct Target: Hashable, Sendable {
 

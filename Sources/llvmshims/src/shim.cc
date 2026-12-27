@@ -163,7 +163,7 @@ auto SwiftyLLVMGetParamType(LLVMTypeRef functionType, unsigned int index) -> LLV
   return llvm::wrap(t->getParamType(index));
 }
 
-long SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout) {
+auto SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout) -> long {
   llvm::DataLayout *td = llvm::unwrap(dataLayout);
   auto n = td->getStackAlignment();
   if (n.has_value()) {

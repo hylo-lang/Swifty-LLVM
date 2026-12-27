@@ -813,7 +813,7 @@ public struct Module: ~Copyable {
   /// - See https://llvm.org/docs/LangRef.html#getelementptr-instruction.
   /// - See https://llvm.org/docs/GetElementPtr.html.
   public mutating func insertGetElementPointerInBounds<V: IRValue, T: IRType>(
-    of base: V.UnsafeReference, typed baseType: T.UnsafeReference, indices: [Int], 
+    of base: V.UnsafeReference, typed baseType: T.UnsafeReference, indices: [Int],
     indexType: IntegerType.UnsafeReference, at p: borrowing InsertionPoint
   ) -> AnyInstruction.UnsafeReference {
     var i = indices.map({ (x) in Optional.some(indexType.unsafe[].constant(x).raw) })
