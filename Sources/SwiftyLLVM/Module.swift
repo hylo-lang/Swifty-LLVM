@@ -140,7 +140,7 @@ public struct Module: ~Copyable {
       String(from: llvmModule.raw, readingWith: LLVMGetModuleIdentifier(_:_:)) ?? ""
     }
     set {
-      newValue.withCString({ LLVMSetModuleIdentifier(llvmModule.raw, $0, newValue.utf8.count) })
+      LLVMSetModuleIdentifier(llvmModule.raw, newValue, newValue.utf8.count)
     }
   }
 
@@ -240,7 +240,7 @@ public struct Module: ~Copyable {
   public mutating func intrinsic(
     named name: IntrinsicFunction.Name, for parameters: [AnyType.UnsafeReference] = []
   ) -> IntrinsicFunction.UnsafeReference? {
-    let llvmId = name.value.withCString({ LLVMLookupIntrinsicID($0, name.value.utf8.count) })
+    let llvmId = LLVMLookupIntrinsicID(name.value, name.value.utf8.count)
     guard llvmId != 0 else { return nil }
 
     var p = parameters.map({ Optional.some($0.raw) })
@@ -449,7 +449,7 @@ public struct Module: ~Copyable {
 
   /// Sets the name of `v` to `name`.
   public mutating func setName<V: IRValue>(_ name: String, for v: V.UnsafeReference) {
-    name.withCString({ LLVMSetValueName2(v.raw, $0, name.utf8.count) })
+    LLVMSetValueName2(v.raw, name, name.utf8.count)
   }
 
   /// Sets the linkage of `global` to `l`.
