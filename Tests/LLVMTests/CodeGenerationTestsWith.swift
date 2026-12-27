@@ -298,16 +298,16 @@ extension Module {
     // %18 = atomicrmw fadd ptr %1, double 0x400921FB54442D18 acq_rel, align 8
     // %19 = atomicrmw fadd ptr %1, double 0x400921FB54442D18 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x1, operation: .fAdd, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x1, operation: .fadd, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fAdd, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x1, operation: .fadd, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fAdd, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
+      x1, operation: .fadd, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fAdd, value: pi, ordering: .acquireRelease, singleThread: false, at: endOf(b0)
+      x1, operation: .fadd, value: pi, ordering: .acquireRelease, singleThread: false, at: endOf(b0)
     )
     let _ = insertAtomicRMW(
-      x1, operation: .fAdd, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
+      x1, operation: .fadd, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %20 = atomicrmw sub ptr %0, i64 13 monotonic, align 8
@@ -334,16 +334,16 @@ extension Module {
     // %28 = atomicrmw fsub ptr %1, double 0x400921FB54442D18 acq_rel, align 8
     // %29 = atomicrmw fsub ptr %1, double 0x400921FB54442D18 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x1, operation: .fSub, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x1, operation: .fsub, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fSub, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x1, operation: .fsub, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fSub, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
+      x1, operation: .fsub, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fSub, value: pi, ordering: .acquireRelease, singleThread: false,
+      x1, operation: .fsub, value: pi, ordering: .acquireRelease, singleThread: false,
       at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fSub, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
+      x1, operation: .fsub, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %30 = atomicrmw max ptr %0, i64 17 monotonic, align 8
@@ -370,16 +370,16 @@ extension Module {
     // %38 = atomicrmw umax ptr %0, i64 19 acq_rel, align 8
     // %39 = atomicrmw umax ptr %0, i64 19 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x0, operation: .uMax, value: i64_19, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x0, operation: .umax, value: i64_19, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMax, value: i64_19, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x0, operation: .umax, value: i64_19, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMax, value: i64_19, ordering: .release, singleThread: false, at: endOf(b0))
+      x0, operation: .umax, value: i64_19, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMax, value: i64_19, ordering: .acquireRelease, singleThread: false,
+      x0, operation: .umax, value: i64_19, ordering: .acquireRelease, singleThread: false,
       at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMax, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
+      x0, operation: .umax, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %40 = atomicrmw fmax ptr %1, double 0x400921FB54442D18 monotonic, align 8
@@ -388,16 +388,16 @@ extension Module {
     // %43 = atomicrmw fmax ptr %1, double 0x400921FB54442D18 acq_rel, align 8
     // %44 = atomicrmw fmax ptr %1, double 0x400921FB54442D18 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x1, operation: .fMax, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x1, operation: .fmax, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMax, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x1, operation: .fmax, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMax, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
+      x1, operation: .fmax, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMax, value: pi, ordering: .acquireRelease, singleThread: false,
+      x1, operation: .fmax, value: pi, ordering: .acquireRelease, singleThread: false,
       at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMax, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
+      x1, operation: .fmax, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %45 = atomicrmw min ptr %0, i64 17 monotonic, align 8
@@ -424,16 +424,16 @@ extension Module {
     // %53 = atomicrmw umin ptr %0, i64 19 acq_rel, align 8
     // %54 = atomicrmw umin ptr %0, i64 19 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x0, operation: .uMin, value: i64_19, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x0, operation: .umin, value: i64_19, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMin, value: i64_19, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x0, operation: .umin, value: i64_19, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMin, value: i64_19, ordering: .release, singleThread: false, at: endOf(b0))
+      x0, operation: .umin, value: i64_19, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMin, value: i64_19, ordering: .acquireRelease, singleThread: false,
+      x0, operation: .umin, value: i64_19, ordering: .acquireRelease, singleThread: false,
       at: endOf(b0))
     let _ = insertAtomicRMW(
-      x0, operation: .uMin, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
+      x0, operation: .umin, value: i64_19, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %55 = atomicrmw fmin ptr %1, double 0x400921FB54442D18 monotonic, align 8
@@ -442,16 +442,16 @@ extension Module {
     // %58 = atomicrmw fmin ptr %1, double 0x400921FB54442D18 acq_rel, align 8
     // %59 = atomicrmw fmin ptr %1, double 0x400921FB54442D18 seq_cst, align 8
     let _ = insertAtomicRMW(
-      x1, operation: .fMin, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
+      x1, operation: .fmin, value: pi, ordering: .monotonic, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMin, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
+      x1, operation: .fmin, value: pi, ordering: .acquire, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMin, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
+      x1, operation: .fmin, value: pi, ordering: .release, singleThread: false, at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMin, value: pi, ordering: .acquireRelease, singleThread: false,
+      x1, operation: .fmin, value: pi, ordering: .acquireRelease, singleThread: false,
       at: endOf(b0))
     let _ = insertAtomicRMW(
-      x1, operation: .fMin, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
+      x1, operation: .fmin, value: pi, ordering: .sequentiallyConsistent, singleThread: false,
       at: endOf(b0))
 
     // %60 = atomicrmw and ptr %0, i64 23 monotonic, align 8

@@ -36,25 +36,25 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
 
   /// Sets the value if it's greater than the original using an unsigned comparison and return the
   /// old one.
-  case uMax
+  case umax
 
   /// Sets the value if it's smaller than the original using an unsigned comparison and return the
   /// old one.
-  case uMin
+  case umin
 
   /// Adds a floating-point value and returns the old one.
-  case fAdd
+  case fadd
 
   /// Subtracts a floating-point value and returns the old one.
-  case fSub
+  case fsub
 
   /// Sets the value if it's greater than the original using a floating-point comparison and returns
   /// the old one.
-  case fMax
+  case fmax
 
   /// Sets the value if it's smaller than the original using a floating-point comparison and return
   /// the old one.
-  case fMin
+  case fmin
 
   /// Creates an instance from its LLVM representation.
   internal init(llvm: LLVMAtomicRMWBinOp) {
@@ -78,17 +78,17 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
     case LLVMAtomicRMWBinOpMin:
       self = .min
     case LLVMAtomicRMWBinOpUMax:
-      self = .uMax
+      self = .umax
     case LLVMAtomicRMWBinOpUMin:
-      self = .uMin
+      self = .umin
     case LLVMAtomicRMWBinOpFAdd:
-      self = .fAdd
+      self = .fadd
     case LLVMAtomicRMWBinOpFSub:
-      self = .fSub
+      self = .fsub
     case LLVMAtomicRMWBinOpFMax:
-      self = .fMax
+      self = .fmax
     case LLVMAtomicRMWBinOpFMin:
-      self = .fMin
+      self = .fmin
     default:
       unimplemented("atomic RMW binary operation \(llvm)")
     }
@@ -115,17 +115,17 @@ public enum AtomicRMWBinOp: Sendable, CaseIterable {
       return LLVMAtomicRMWBinOpMax
     case .min:
       return LLVMAtomicRMWBinOpMin
-    case .uMax:
+    case .umax:
       return LLVMAtomicRMWBinOpUMax
-    case .uMin:
+    case .umin:
       return LLVMAtomicRMWBinOpUMin
-    case .fAdd:
+    case .fadd:
       return LLVMAtomicRMWBinOpFAdd
-    case .fSub:
+    case .fsub:
       return LLVMAtomicRMWBinOpFSub
-    case .fMax:
+    case .fmax:
       return LLVMAtomicRMWBinOpFMax
-    case .fMin:
+    case .fmin:
       return LLVMAtomicRMWBinOpFMin
     }
   }
