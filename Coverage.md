@@ -26,11 +26,11 @@
 
 ### Comdats
 
-- [ ] LLVMGetOrInsertComdat
-- [ ] LLVMGetComdat
-- [ ] LLVMSetComdat
-- [ ] LLVMGetComdatSelectionKind
-- [ ] LLVMSetComdatSelectionKind
+- [x] LLVMGetOrInsertComdat
+- [x] LLVMGetComdat
+- [x] LLVMSetComdat
+- [x] LLVMGetComdatSelectionKind
+- [x] LLVMSetComdatSelectionKind
 
 ### Contexts
 

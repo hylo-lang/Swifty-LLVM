@@ -66,6 +66,17 @@ public struct AttributeRef: Hashable {
 
 }
 
+/// An LLVM Comdat reference.
+public struct ComdatRef: Hashable {
+
+  /// The underlying LLVM value; not exposed to avoid re-exporting llvmc.
+  internal let raw: llvmc.LLVMComdatRef
+
+  /// Creates an instance whose underlying value is `raw`.
+  internal init(_ raw: llvmc.LLVMComdatRef) { self.raw = raw }
+
+}
+
 /// A temporary wrapper view around a native handle managed by LLVM.
 public protocol LLVMEntity: ~Copyable {
 
@@ -182,6 +193,15 @@ extension UnsafeReference<BasicBlock> {
   /// Creates a BasicBlock reference from a native handle.
   internal init(_ reference: LLVMBasicBlockRef) {
     self.init(BasicBlockRef(reference))
+  }
+
+}
+
+extension UnsafeReference<Comdat> {
+
+  /// Creates a Comdat reference from a native handle.
+  internal init(_ reference: LLVMComdatRef) {
+    self.init(ComdatRef(reference))
   }
 
 }

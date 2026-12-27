@@ -173,4 +173,8 @@ auto SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout) -> long {
   }
 }
 
+auto SwiftyLLVMTripleSupportsComdat(const char *triple) -> bool {
+  return llvm::Triple(llvm::StringRef(triple)).supportsCOMDAT();
+}
+
 } // extern "C"

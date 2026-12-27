@@ -19,4 +19,11 @@ extension Global {
     .init(llvm: LLVMGetLinkage(llvm.raw))
   }
 
+  /// The comdat of this global, if any.
+  ///
+  /// Set using `Module.setComdat`.
+  public var comdat: Comdat.UnsafeReference? {
+    LLVMGetComdat(llvm.raw).map(Comdat.UnsafeReference.init)
+  }
+
 }

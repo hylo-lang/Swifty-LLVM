@@ -457,6 +457,34 @@ public struct Module: ~Copyable {
     LLVMSetLinkage(global.raw, l.llvm)
   }
 
+  /// Gets or creates the comdat with `key`, which is a unique instance stored in the module.
+  ///
+  /// By default, a comdat has selection kind `.any`.
+  public mutating func demandComdat(key: String) -> Comdat.UnsafeReference {
+    .init(LLVMGetOrInsertComdat(llvmModule.raw, key))
+  }
+
+  /// Makes `global` a member of `c`, removing it from its previous comdat, if any.
+  ///
+  /// - Requires:
+  ///   - `global` and `c` belong to this module.
+  ///   - The target of this module supports comdats.
+  /// - Note: In well-formed IR, members of a comdat must be definitions.
+  /// - See: https://llvm.org/docs/LangRef.html#comdats
+  public mutating func setComdat<G: Global>(
+    _ c: Comdat.UnsafeReference, for global: G.UnsafeReference
+  ) {
+    LLVMSetComdat(global.raw, c.llvm.raw)
+  }
+
+  /// Sets the selection kind of comdat `c`.
+  ///
+  /// - Requires: The target of this module supports `s`.
+  /// - See: https://llvm.org/docs/LangRef.html#comdats
+  public mutating func setComdatSelection(_ s: ComdatSelection, for c: Comdat.UnsafeReference) {
+    LLVMSetComdatSelectionKind(c.llvm.raw, s.llvm)
+  }
+
   /// Configures whether `g` is a global constant.
   public mutating func setGlobalConstant(_ newValue: Bool, for g: GlobalVariable.UnsafeReference) {
     LLVMSetGlobalConstant(g.raw, newValue ? 1 : 0)
