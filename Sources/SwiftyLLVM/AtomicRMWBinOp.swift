@@ -2,70 +2,70 @@ internal import llvmc
 
 /// The type of an atomic read-modify-write binary operation.
 ///
+/// Each operation takes two arguments, hereafter referred to as `lhs` and `rhs`. The first refers
+/// the value being read from and written to memory. The second is an immediate operand.
+///
 /// - See https://llvm.org/docs/LangRef.html#atomicrmw-instruction.
 public enum AtomicRMWBinOp: Sendable, CaseIterable {
 
-  /// Set the new value and return the old one.
+  /// Replaces `lhs` with `rhs`.
   case xchg
 
-  /// Add a value and return the old one.
+  /// Increments `lhs` by `rhs`.
   case add
 
-  /// Subtract a value and return the old one.
+  /// Decrements `lhs` by `rhs`.
   case sub
 
-  /// And a value and return the old one.
+  /// Writes to `lhs` the result of a bitwise AND between `lhs` and `rhs`.
   case and
 
-  /// Not-And a value and return the old one.
+  /// Writes to `lhs` the inverted result of a bitwise AND between `lhs` and `rhs`.
   case nand
 
-  /// OR a value and return the old one.
+  /// Writes to `lhs` the result of a bitwise OR between `lhs` and `rhs`.
   case or
 
-  /// XOR a value and return the old one.
+  /// Writes to `lhs` the result of a bitwise XOR between `lhs` and `rhs`.
   case xor
 
-  /// Sets the value if it's greater than the original using a signed comparison and return the old
-  /// one.
+  /// Writes to `lhs` the maximum of `lhs` and `rhs`, using signed comparison.
   case max
 
-  /// Sets the value if it's smaller than the original using a signed comparison and return the old
-  /// one.
+  /// Writes to `lhs` the minimum of `lhs` and `rhs`, using signed comparison
   case min
 
-  /// Sets the value if it's greater than the original using an unsigned comparison and return the
-  /// old one.
+  /// Writes to `lhs` the maximum of `lhs` and `rhs`, using unsigned comparison.
   case umax
 
-  /// Sets the value if it's smaller than the original using an unsigned comparison and return the
-  /// old one.
+  /// Writes to `lhs` the minimum of `lhs` and `rhs`, using unsigned comparison.
   case umin
 
-  /// Adds a floating-point value and returns the old one.
+  /// Increments `lhs` by `rhs`, using floating-point arithmetic.
   case fadd
 
-  /// Subtracts a floating-point value and returns the old one.
+  /// Decrements `lhs` by `rhs`, using floating-point arithmetic.
   case fsub
 
-  /// Sets the value if it's greater than the original using a floating-point comparison and returns
-  /// the old one.
+  /// Writes to `lhs` the maximum of `lhs` and `rhs`, floating-point arithmetic.
   case fmax
 
-  /// Sets the value if it's smaller than the original using a floating-point comparison and return
-  /// the old one.
+  /// Writes to `lhs` the minimum of `lhs` and `rhs`, floating-point arithmetic.
   case fmin
 
-  /// Increments the value with wraparound to zero when the result is above the operand.
+  /// Increments `lhs` by one if the result is not above `rhs` or writes 0 to `lhs` otherwise,
+  /// using unsigned comparison.
   case uinc_wrap
 
-  /// Decements the value with wraparound to the operand when the result is below 0.
+  /// Decrements `lhs` by one if the result is between than 0 and `rhs` (excluded) or writes `rhs`
+  /// to `lhs` otherwise, using unsigned comparison.
   case udec_wrap
 
-  /// Subtracts the operand from the value iff the operation does not cause unsigned overflow.
+  /// Decrements `lhs` by `rhs` iff the operation does not cause unsigned overflow.
   case usub_cond
 
-  /// Subtracts the operand from the value with unsigned clamping to zero.
+  /// Decrements `lhs` by `rhs` if the result is greater than 0 or writes 0 to `lhs` otherwise,
+  /// using unsigned comparison.
   case usub_sat
 
   /// Creates an instance from its LLVM representation.
