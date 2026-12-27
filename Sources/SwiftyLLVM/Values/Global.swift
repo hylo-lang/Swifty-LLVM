@@ -13,13 +13,10 @@ extension Global {
   }
 
   /// The linkage of this global.
+  ///
+  /// Set using `Module.setLinkage`.
   public var linkage: Linkage {
-    get {
-      .init(llvm: LLVMGetLinkage(llvm.raw))
-    }
-    set {
-      LLVMSetLinkage(llvm.raw, newValue.llvm)
-    }
+    .init(llvm: LLVMGetLinkage(llvm.raw))
   }
 
 }
