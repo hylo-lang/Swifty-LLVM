@@ -1481,11 +1481,35 @@ public struct Module: ~Copyable {
     .init(LLVMConstPtrToInt(address.raw, iptr.raw))
   }
 
-  /// Creates a constant integer equal to the sum of `l` and `r`.
-  public mutating func constantAdd<T: IRValue, U: IRValue>(
-    _ l: T.UnsafeReference, _ r: U.UnsafeReference
+  /// Creates a constant pointer with the same bit pattern as the constant integer `address`.
+  public mutating func constantIntegerToPointer<T: IRValue>(
+    bitPattern address: T.UnsafeReference
   ) -> AnyValue.UnsafeReference {
-    .init(LLVMConstAdd(l.raw, r.raw))
+    .init(LLVMConstIntToPtr(address.raw, ptr.raw))
+  }
+
+  /// Creates a constant integer equal to the sum of `lhs` and `rhs`.
+  public mutating func constantAdd<T: IRValue, U: IRValue>(
+    _ lhs: T.UnsafeReference, _ rhs: U.UnsafeReference
+  ) -> AnyValue.UnsafeReference {
+    .init(LLVMConstAdd(lhs.raw, rhs.raw))
+  }
+
+  /// Creates a constant integer equal to `rhs` subtracted from `lhs`.
+  public mutating func constantSub<T: IRValue, U: IRValue>(
+    _ lhs: T.UnsafeReference, _ rhs: U.UnsafeReference
+  ) -> AnyValue.UnsafeReference {
+    .init(LLVMConstSub(lhs.raw, rhs.raw))
+  }
+
+  /// Creates a constant instruction computing the address of successive indexing into `base`.
+  public mutating func constantGetElementPointer<V: IRValue, T: IRType>(
+    of base: V.UnsafeReference,
+    typed baseType: T.UnsafeReference,
+    indices: [AnyValue.UnsafeReference],
+  ) -> AnyValue.UnsafeReference {
+    var i = indices.map({ Optional.some($0.raw) })
+    return .init(LLVMConstGEP2(baseType.raw, base.raw, &i, UInt32(i.count)))
   }
 
   /// The LLVM IR string representation of this module.

@@ -62,4 +62,20 @@ final class IntegerConstantTests: XCTestCase {
     XCTAssertNotEqual(t, v)
   }
 
+  func testAdd() throws {
+    var m = try Module("foo", targetMachine: .host())
+    let x = m.i64.unsafe[].constant(8)
+    let y = m.i64.unsafe[].constant(4)
+    let z = try XCTUnwrap(IntegerConstant.UnsafeReference(m.constantAdd(x, y)))
+    XCTAssertEqual(z.unsafe[].zext, 12)
+  }
+
+  func testSub() throws {
+    var m = try Module("foo", targetMachine: .host())
+    let x = m.i64.unsafe[].constant(8)
+    let y = m.i64.unsafe[].constant(4)
+    let z = try XCTUnwrap(IntegerConstant.UnsafeReference(m.constantSub(x, y)))
+    XCTAssertEqual(z.unsafe[].zext, 4)
+  }
+
 }
