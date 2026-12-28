@@ -6,6 +6,7 @@
 #include "llvm-c/TargetMachine.h"
 #include "llvm-c/Types.h"
 #include <stdbool.h>
+#include <stddef.h>
 
 LLVM_C_EXTERN_C_BEGIN
 
@@ -68,6 +69,29 @@ LLVMTypeRef SwiftyLLVMGetParamType(LLVMTypeRef functionType, unsigned int index)
 
 /// Returns the natural stack alignment, or `-1` if one wasn't specified.
 long SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout);
+
+/// Calls `receive_expansions` exactly once, passing `context`, an array of pointers to
+/// null-terminated command-line arguments formed by expanding any `@file` references in
+/// `command_line_argument`, and the array's length. Returns `NULL` on success.
+///
+/// On error, `receive_expansions` is not called and a null-terminated error message is returned,
+/// which must be disposed of via `LLVMDisposeMessage`.
+///
+/// The array and the strings it points to are invalid after `receive_expansions` returns.
+///
+/// - Relative paths are resolved from the current working directory.
+/// - Arguments in files are tokenized according to the host platform's quoting rules.
+/// - Any `@file` references in the result are expanded recursively.
+/// - An error is reported if a reference cycle is found.
+/// - References to missing files appear verbatim in the resulting argument list and
+///   do not cause errors to be reported.
+///
+/// - Requires: `command_line_argument` points to a null-terminated string and `receive_expansions`
+///   is non-null.
+char *SwiftyLLVMExpandResponseFile(
+  const char *command_line_argument, void *context,
+  void (*receive_expansions)(void *context, const char *const *expanded_arguments, size_t count)
+);
 
 LLVM_C_EXTERN_C_END
 
