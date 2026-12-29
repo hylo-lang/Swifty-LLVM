@@ -59,6 +59,39 @@ final class TargetTests: XCTestCase {
     XCTAssertThrowsError(try Target("not-a-real-triple"))
   }
 
+  // MARK: - Comdat Support
+
+  func testSupportsComdats() throws {
+    #if !SWIFTY_LLVM_CROSS_COMPILATION_ENABLED
+      throw XCTSkip()
+    #else
+      // Triples of targets that support comdats.
+      let withComdats = [
+        "aarch64-unknown-linux-gnu",  // ELF
+        "x86_64-unknown-linux-gnu",  // ELF
+        "aarch64-pc-windows-msvc",  // COFF
+        "x86_64-pc-windows-msvc",  // COFF
+        "wasm32-unknown-wasip1",  // WASM
+        "wasm64-unknown-unknown",  // WASM
+      ]
+
+      for t in withComdats {
+        XCTAssertTrue(try Target(t).supportsComdats, t)
+      }
+
+      // Triples of targets that don't support comdats.
+      let withoutComdats = [
+        "arm64-apple-macosx",  // Mach-O
+        "x86_64-apple-macosx",  // Mach-O
+        "powerpc-ibm-aix",  // XCOFF
+      ]
+
+      for t in withoutComdats {
+        XCTAssertFalse(try Target(t).supportsComdats, t)
+      }
+    #endif
+  }
+
   // MARK: - CPU Validation
 
   func testIsCPUValidGeneric() throws {

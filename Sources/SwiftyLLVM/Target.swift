@@ -4,7 +4,7 @@ internal import llvmshims
 /// A target triple string paired with its resolved LLVM backend.
 ///
 /// - Invariant: `backend` corresponds to `triple`.
-/// 
+///
 /// Instances are equal if they have the same normalized triple string.
 public struct Target: Hashable, Sendable {
 
@@ -14,11 +14,17 @@ public struct Target: Hashable, Sendable {
   /// The LLVM backend for this triple.
   public let backend: Backend
 
+  /// `true` iff the object file format of this target supports comdats.
+  ///
+  /// - Note: Only `.any` is supported by every target that supports comdats.
+  public let supportsComdats: Bool
+
   /// Creates an instance iff LLVM has a backend for `triple`.
   public init(_ triple: String) throws {
     let n = Target.normalizeTriple(triple)
     self.triple = n
     self.backend = try Backend(ofTriple: n)
+    self.supportsComdats = SwiftyLLVMTripleSupportsComdat(n)
   }
 
   /// Returns the LLVM-normalized form of `triple`.

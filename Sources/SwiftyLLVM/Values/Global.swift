@@ -13,13 +13,17 @@ extension Global {
   }
 
   /// The linkage of this global.
+  ///
+  /// Set using `Module.setLinkage`.
   public var linkage: Linkage {
-    get {
-      .init(llvm: LLVMGetLinkage(llvm.raw))
-    }
-    set {
-      LLVMSetLinkage(llvm.raw, newValue.llvm)
-    }
+    .init(llvm: LLVMGetLinkage(llvm.raw))
+  }
+
+  /// The comdat of this global, if any.
+  ///
+  /// Set using `Module.setComdat`.
+  public var comdat: Comdat.UnsafeReference? {
+    LLVMGetComdat(llvm.raw).map(Comdat.UnsafeReference.init)
   }
 
 }

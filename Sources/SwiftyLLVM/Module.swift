@@ -140,7 +140,7 @@ public struct Module: ~Copyable {
       String(from: llvmModule.raw, readingWith: LLVMGetModuleIdentifier(_:_:)) ?? ""
     }
     set {
-      newValue.withCString({ LLVMSetModuleIdentifier(llvmModule.raw, $0, newValue.utf8.count) })
+      LLVMSetModuleIdentifier(llvmModule.raw, newValue, newValue.utf8.count)
     }
   }
 
@@ -240,7 +240,7 @@ public struct Module: ~Copyable {
   public mutating func intrinsic(
     named name: IntrinsicFunction.Name, for parameters: [AnyType.UnsafeReference] = []
   ) -> IntrinsicFunction.UnsafeReference? {
-    let llvmId = name.value.withCString({ LLVMLookupIntrinsicID($0, name.value.utf8.count) })
+    let llvmId = LLVMLookupIntrinsicID(name.value, name.value.utf8.count)
     guard llvmId != 0 else { return nil }
 
     var p = parameters.map({ Optional.some($0.raw) })
@@ -449,12 +449,40 @@ public struct Module: ~Copyable {
 
   /// Sets the name of `v` to `name`.
   public mutating func setName<V: IRValue>(_ name: String, for v: V.UnsafeReference) {
-    name.withCString({ LLVMSetValueName2(v.raw, $0, name.utf8.count) })
+    LLVMSetValueName2(v.raw, name, name.utf8.count)
   }
 
   /// Sets the linkage of `global` to `l`.
   public mutating func setLinkage<G: Global>(_ l: Linkage, for global: G.UnsafeReference) {
     LLVMSetLinkage(global.raw, l.llvm)
+  }
+
+  /// Gets or creates the comdat with `key`, which is a unique instance stored in the module.
+  ///
+  /// By default, a comdat has selection kind `.any`.
+  public mutating func demandComdat(key: String) -> Comdat.UnsafeReference {
+    .init(LLVMGetOrInsertComdat(llvmModule.raw, key))
+  }
+
+  /// Makes `global` a member of `c`, removing it from its previous comdat, if any.
+  ///
+  /// - Requires:
+  ///   - `global` and `c` belong to this module.
+  ///   - The target of this module supports comdats.
+  /// - Note: In well-formed IR, members of a comdat must be definitions.
+  /// - See: https://llvm.org/docs/LangRef.html#comdats
+  public mutating func setComdat<G: Global>(
+    _ c: Comdat.UnsafeReference, for global: G.UnsafeReference
+  ) {
+    LLVMSetComdat(global.raw, c.llvm.raw)
+  }
+
+  /// Sets the selection kind of comdat `c`.
+  ///
+  /// - Requires: The target of this module supports `s`.
+  /// - See: https://llvm.org/docs/LangRef.html#comdats
+  public mutating func setComdatSelection(_ s: ComdatSelection, for c: Comdat.UnsafeReference) {
+    LLVMSetComdatSelectionKind(c.llvm.raw, s.llvm)
   }
 
   /// Configures whether `g` is a global constant.
@@ -813,7 +841,7 @@ public struct Module: ~Copyable {
   /// - See https://llvm.org/docs/LangRef.html#getelementptr-instruction.
   /// - See https://llvm.org/docs/GetElementPtr.html.
   public mutating func insertGetElementPointerInBounds<V: IRValue, T: IRType>(
-    of base: V.UnsafeReference, typed baseType: T.UnsafeReference, indices: [Int], 
+    of base: V.UnsafeReference, typed baseType: T.UnsafeReference, indices: [Int],
     indexType: IntegerType.UnsafeReference, at p: borrowing InsertionPoint
   ) -> AnyInstruction.UnsafeReference {
     var i = indices.map({ (x) in Optional.some(indexType.unsafe[].constant(x).raw) })

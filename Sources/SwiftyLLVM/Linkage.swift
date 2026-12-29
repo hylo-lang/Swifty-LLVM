@@ -100,7 +100,7 @@ public enum Linkage: Sendable {
     }
   }
 
-  /// The LLVM representation of this instance.
+  /// The LLVM representation of `self`.
   internal var llvm: LLVMLinkage {
     switch self {
     case .external:

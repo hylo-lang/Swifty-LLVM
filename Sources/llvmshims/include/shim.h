@@ -69,6 +69,11 @@ LLVMTypeRef SwiftyLLVMGetParamType(LLVMTypeRef functionType, unsigned int index)
 /// Returns the natural stack alignment, or `-1` if one wasn't specified.
 long SwiftyLLVMGetStackAlignment(LLVMTargetDataRef dataLayout);
 
+/// Returns true iff the object file format of `triple` supports comdats.
+///
+/// - Requires: `triple` must be non-null and form a valid target triple.
+bool SwiftyLLVMTripleSupportsComdat(const char *triple);
+
 LLVM_C_EXTERN_C_END
 
 #endif
